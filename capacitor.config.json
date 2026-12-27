@@ -1,0 +1,6 @@
+{
+  "appId": "com.cejalia.app",
+  "appName": "Cejalia",
+  "webDir": "www",
+  "android": { "backgroundColor": "#F3D3D6", "webContentsDebuggingEnabled": false }
+}

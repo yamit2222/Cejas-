@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:">
+<meta name="theme-color" content="#F3D3D6">
+<title>Cejalia</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <p class="brand">Cejalia</p>
+  <canvas id="hero" width="1080" height="560" role="img" aria-label="Dos cejas dibujadas pelo a pelo"></canvas>
+  <div class="intro">
+    <h1>Perfila tus cejas antes de tocar la pinza</h1>
+    <p id="msg" role="status">Mira de frente, con buena luz, el pelo hacia atrás y sin lentes.</p>
+    <button class="main" id="take">Tomar foto</button>
+    <button class="second" id="pick">Elegir de la galería</button>
+    <p class="note">Tu foto se analiza en tu teléfono y no se envía a ninguna parte. <button class="link" data-open="privacy">Privacidad</button></p>
+  </div>
+</main>
+
+<main id="edit" class="screen" hidden>
+  <header>
+    <button id="back" class="bar">Otra foto</button>
+    <button id="share" class="bar">Compartir</button>
+    <button id="save" class="bar strong">Guardar</button>
+  </header>
+  <section id="stage" aria-label="Tu foto">
+    <canvas id="view"></canvas>
+    <svg id="lines" aria-hidden="true"></svg>
+    <p id="busy" role="status">Midiendo tu rostro…</p>
+    <button id="zoom" class="float left" aria-pressed="false">Ver rostro</button>
+    <button id="before" class="float right">Mantén para ver el antes</button>
+  </section>
+  <section id="panel">
+    <p id="advice"></p>
+    <div id="p-forma" role="tabpanel"><div id="styles" class="row"></div></div>
+    <div id="p-ajustes" role="tabpanel" hidden>
+      <label>Grosor <input type="range" id="thick" min="0.6" max="1.5" step="0.01"></label>
+      <label>Arco <input type="range" id="arch" min="-0.12" max="0.12" step="0.002"></label>
+      <label>Largo <input type="range" id="length" min="0.8" max="1.15" step="0.005"></label>
+      <label>Altura <input type="range" id="height" min="-0.08" max="0.08" step="0.002"></label>
+      <label>Relleno <input type="range" id="fill" min="0" max="1" step="0.01"></label>
+      <button class="link" id="reset">Volver a la forma recomendada</button>
+    </div>
+    <div id="p-color" role="tabpanel" hidden><div id="colors" class="row"></div></div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="forma">Forma</button>
+      <button role="tab" aria-selected="false" data-tab="ajustes">Ajustes</button>
+      <button role="tab" aria-selected="false" data-tab="color">Color</button>
+    </nav>
+  </section>
+</main>
+
+<dialog id="privacy">
+  <h2>Privacidad</h2>
+  <p>Cejalia analiza tu foto con un modelo de inteligencia artificial que viene dentro de la app. Todo ocurre en tu teléfono.</p>
+  <p>No creamos una cuenta, no usamos anuncios ni analíticas, y no guardamos ni enviamos tus fotos ni las medidas de tu rostro. Al cerrar la foto, se borran de la memoria.</p>
+  <p>La imagen solo queda en tu galería si tocas Guardar, y solo la recibe otra app si tocas Compartir.</p>
+  <button class="main" data-close>Entendido</button>
+</dialog>
+<dialog id="leave">
+  <h2>¿Salir sin guardar?</h2>
+  <p>Perderás los cambios de esta foto.</p>
+  <button class="main" data-close>Seguir editando</button>
+  <button class="second" id="discard">Salir sin guardar</button>
+</dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+<input type="file" id="cam" accept="image/*" capture="user" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
+<script src="ia/face_mesh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
