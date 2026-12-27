@@ -9,17 +9,25 @@ let model, opts, result, box, wide = false, holding = false, saved = true, job =
 
 // ---- Detección facial (modelo incluido en la app) ----
 let mesh, ready;
+const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw Error('El análisis tardó demasiado'); })]);
+// La vista previa web no sirve los archivos .data ni .binarypb: ahí llegan dentro de datos.json.
+async function webFiles() {
+  if (native || !window.claude?.use) return {};
+  const d = await (await fetch('ia/datos.json')).json();
+  return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, URL.createObjectURL(new Blob([Uint8Array.from(atob(v), c => c.charCodeAt(0))]))]));
+}
 function loadModel() {
   return ready ??= (async () => {
-    mesh = new window.FaceMesh({ locateFile: f => 'ia/' + f });
+    const extra = await webFiles();
+    mesh = new window.FaceMesh({ locateFile: f => extra[f] || 'ia/' + f });
     mesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: .5, minTrackingConfidence: .5 });
-    await mesh.initialize();
+    await limit(mesh.initialize(), 60000);
   })().catch(e => { ready = null; throw e; });
 }
 async function landmarks(img) {
   await loadModel(); mesh.reset();
   let found; mesh.onResults(r => { found = r.multiFaceLandmarks?.[0]; });
-  await mesh.send({ image: img });
+  await limit(mesh.send({ image: img }), 60000);
   return found?.map(p => ({ x: p.x * img.width, y: p.y * img.height }));
 }
 
@@ -112,7 +120,10 @@ const jpeg = () => render(model, opts).toDataURL('image/jpeg', .94);
 async function exportWith(btn, fn) { if (!model) return; btn.disabled = true; try { await fn(jpeg(), fileName()); } catch (e) { if (e?.name !== 'AbortError') { console.error(e); toast('No se pudo completar. Revisa el espacio libre e inténtalo de nuevo.'); } } finally { btn.disabled = false; } }
 $('save').onclick = () => exportWith($('save'), async (url, name) => {
   if (native) await Galeria.guardar({ datos: url.split(',')[1], nombre: name });
-  else Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  else if (window.claude?.use) {
+    const d = await window.claude.use('downloads'); if (!d) { toast('Aquí no se puede descargar la foto'); return; }
+    await d.save({ filename: name, data: new Blob([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/jpeg' }) }); saved = true; return toast('Foto lista');
+  } else Object.assign(document.createElement('a'), { href: url, download: name }).click();
   saved = true; toast('Guardada en tu galería'); });
 $('share').onclick = () => exportWith($('share'), async (url, name) => {
   if (native) return Galeria.compartir({ datos: url.split(',')[1], nombre: name });
@@ -123,6 +134,7 @@ function goBack() {
   if ($('edit').hidden) return native && App.exitApp();
   if (saved || !model) close(); else $('leave').showModal();
 }
+if (!native && window.claude?.use) $('share').hidden = true; // La vista previa web no permite compartir.
 $('back').onclick = goBack; $('discard').onclick = () => { $('leave').close(); close(); };
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => $(b.dataset.open).showModal());
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
