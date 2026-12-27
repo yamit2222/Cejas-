@@ -10,7 +10,7 @@ App de Android para probar formas de cejas sobre una foto. El análisis facial (
 
 ## Compilar
 
-En GitHub, el flujo **Compilar Cejalia** genera el AAB y el APK firmados. Necesita dos secretos en Settings > Secrets and variables > Actions: `CEJALIA_KEYSTORE_BASE64` y `CEJALIA_KEYSTORE_PASSWORD`.
+En GitHub, el flujo **Compilar Cejalia** genera un APK de prueba y, si existe la clave, el AAB y el APK firmados. La clave va en dos secretos en Settings > Secrets and variables > Actions: `CEJALIA_KEYSTORE_BASE64` y `CEJALIA_KEYSTORE_PASSWORD`.
 
 En un computador con Node 22, Java 21 y el SDK de Android:
 
